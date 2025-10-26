@@ -1,0 +1,87 @@
+openapi: 3.0.3
+info:
+  title: WFO Two-Endpoint API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /api/wfo/calls/search:
+    post:
+      summary: ExecuteDynamicQuery for call search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchBody'
+            examples:
+              byUcid:
+                value:
+                  beginPeriod: '2025-09-10T11:01:50.378Z'
+                  endPeriod: '2025-09-20T11:01:50.378Z'
+                  timeOfDateBegin: '08:30:00'
+                  timeOfDateEnd: '12:30:00'
+                  conditionsString: "switch_call_id = '00001049901758358148'"
+                  requestedColumns: ["ANI","DNIS","EXTENSION","PBX_LOGIN_ID"]
+      responses:
+        '200':
+          description: DataSet JSON from WFO
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /api/wfo/recording/export/{transactionId}:
+    get:
+      summary: Stream or download MP4 by Transaction_ID
+      description: |
+        - Add `?download=1` to force a file download.
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema: { type: string }
+          example: "2025092011492601108813205391700601"
+        - name: download
+          in: query
+          schema: { type: string, enum: ["0","1"] }
+          required: false
+          example: "0"
+          description: "`1` = force download, `0` (default) = inline play"
+      responses:
+        '200':
+          description: MP4 stream
+          content:
+            video/mp4:
+              schema: { type: string, format: binary }
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '502':
+          description: Upstream error (WFO)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string }
+                  status: { type: integer }
+                  details: { type: string }
+
+components:
+  schemas:
+    SearchBody:
+      type: object
+      required: [beginPeriod, endPeriod, conditionsString]
+      properties:
+        beginPeriod: { type: string, format: date-time }
+        endPeriod: { type: string, format: date-time }
+        timeOfDateBegin: { type: string, example: '00:00:00' }
+        timeOfDateEnd: { type: string, example: '23:59:59' }
+        conditionsString:
+          type: string
+          example: "switch_call_id = '00001049901758358148'"
+        requestedColumns:
+          type: array
+          items: { type: string }
+          example: ["ANI","DNIS","EXTENSION","PBX_LOGIN_ID"]

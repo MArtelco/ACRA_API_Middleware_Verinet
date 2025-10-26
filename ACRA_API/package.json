@@ -1,0 +1,22 @@
+{
+  "name": "wfo-middleware",
+  "version": "1.0.0",
+  "description": "Node.js middleware for Verint/Impact360 WFO ExecuteDynamicQuery API with Swagger docs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  },
+  "keywords": ["verint","impact360","wfo","middleware","swagger"],
+  "license": "MIT"
+}
